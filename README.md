@@ -21,3 +21,43 @@ Simply "turning on AES" isn't enough. I encrypted a bitmap image using two diffe
 **The Flaw:** ECB encrypts identical blocks of data into identical blocks of ciphertext. Large areas of the same color produce repeating patterns, allowing the original shapes to bleed straight through the encryption.
 
 **The Fix:** CBC chains each block to the previous one using an XOR operation, turning the output into indistinguishable static noise.
+
+>>>ECB vs CBC image
+
+## 2. How Padding & Corrupted Data Behave Under the Hood
+To understand how block ciphers handle real-world data and network errors, I ran two controlled experiments in OpenSSL:
+
+**Experiment 1: Inspecting PKCS#7 Padding**
+>>>add padding image
+
+**Experiment 2: Error Propagation Testing**
+>>>add images 
+
+I wrote a Python script to flip a single bit (byte 55) in four encrypted files and measured the blast radius:
+
+**ECB** mode scrambled only the single 16-byte block containing the error. **CBC** mode scrambled the corrupted block and flipped one corresponding bit in the next block. **CFB** mode corrupted the data until the bad bit shifted out of the feedback register. **OFB** mode altered only that exact single character, leaving the rest of the file intact.
+
+## 3. Breaking Encryption through Initialization Vector (IV) Misuse
+An IV ensures that encrypting the same message twice produces different ciphertexts. When developers reuse or predict IVs, the entire system is subject to collapse.
+
+**A. Recovering a Secret Without the Key (OFB IV Reuse)**
+When two messages are encrypted with the same key and IV in OFB mode, they share the exact same keystream. By XORing the two ciphertexts together with a known plaintext, the keystream cancels out completely. Using a short Python script, I recovered the hidden message ('Order: Launch a missile!') without ever knowing the encryption key.
+
+>>>IV Reuse Image
+
+**B. Chosen-Plaintext Attack Against a Live Oracle (Predictable IV)**
+I connected to a live encryption oracle over 'netcat' that leaked the next IV it planned to use. Because CBC XORs plaintext with the IV before encrypting, I crafted a hex payload that mathematically canceled out the upcoming IV and injected the target's original IV instead. As a result, the server returned a matching ciphertext, confirming the hidden message was '"Yes'.
+
+>>>Predictable IV image
+
+## Cracking a Weak AES-128 Key with Python
+Even with a secure mode (CBC) and a proper IV, low-entropy keys break the system. In this scenario, the 128-bit AES key was generated from an English word padded with '#' characters to reach 16 bytes.
+
+I wrote a Python dictionary attack script using 'PyCryptodome' to iterate through a wordlist, pad each candidate, and test decryption against a known plaintext snippet. It successfully recovered the key 'Syracuse########' in seconds.
+
+>>>Python AES Dictionary Attack image
+
+## Lab Key Takeaways:
+- **Avoid ECB mode** for anything larger than a single block; default to authenticated modes like AES-GCM or pair CBC with an HMAC.
+- **IVs must be randomized and never reused** under the same key.
+- **Strong algorithms cannot save weak keys:** always use a Key Derivation Function (KDF) or a Cryptographically Secure Pseudo-Random Number Generator (CSPRNG) rather than padded human passwords.
