@@ -54,7 +54,7 @@ I connected to a live encryption oracle over 'netcat' that leaked the next IV it
 
 >>>Predictable IV image
 
-## Cracking a Weak AES-128 Key with Python
+## 4. Cracking a Weak AES-128 Key with Python
 Even with a secure mode (CBC) and a proper IV, low-entropy keys break the system. In this scenario, the 128-bit AES key was generated from an English word padded with '#' characters to reach 16 bytes.
 
 I wrote a Python dictionary attack script using 'PyCryptodome' to iterate through a wordlist, pad each candidate, and test decryption against a known plaintext snippet. It successfully recovered the key 'Syracuse########' in seconds.
