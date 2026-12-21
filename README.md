@@ -28,7 +28,11 @@ Simply "turning on AES" isn't enough. I encrypted a bitmap image using two diffe
 To understand how block ciphers handle real-world data and network errors, I ran two controlled experiments in OpenSSL:
 
 **Experiment 1: Inspecting PKCS#7 Padding**
+PKCS#7 is a mechanism that is normally hidden from the user during standard decryption.
+
 >>>add padding image
+
+By encrypting 5-, 10-, and 16-byte files in AES-128-CBC and decrypting them with 'nopad' revealed how AES pads incomplete 16-byte blocks (appending hex '0b' for 11 missing bytes, '06' for 6, and a full extra block of '10' for an exact 16-byte file). By contrast, stream-oriented CFB mode required zero padding.
 
 **Experiment 2: Error Propagation Testing**
 >>>add images 
