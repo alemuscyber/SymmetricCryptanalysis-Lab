@@ -22,7 +22,7 @@ Simply "turning on AES" isn't enough. I encrypted a bitmap image using two diffe
 
 **The Fix:** CBC chains each block to the previous one using an XOR operation, turning the output into indistinguishable static noise.
 
->>>ECB vs CBC image
+![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/ECBvsCBC.png)
 
 ## 2. How Padding & Corrupted Data Behave Under the Hood
 To understand how block ciphers handle real-world data and network errors, I ran two controlled experiments in OpenSSL:
