@@ -17,3 +17,7 @@ Simply "turning on AES" isn't enough. I encrypted a bitmap image using two diffe
 
 - Electronic Codebook (ECB)
 - Cipher Block Chaining (CBC)
+
+**The Flaw:** ECB encrypts identical blocks of data into identical blocks of ciphertext. Large areas of the same color produce repeating patterns, allowing the original shapes to bleed straight through the encryption.
+
+**The Fix:** CBC chains each block to the previous one using an XOR operation, turning the output into indistinguishable static noise.
