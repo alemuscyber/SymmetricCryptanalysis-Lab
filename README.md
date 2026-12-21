@@ -1,1 +1,1 @@
-# SymmetricCryptanalysis-Lab
+# Applied Symmetric Cryptography & Implementation Auditing
