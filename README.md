@@ -4,7 +4,7 @@ Modern symmetric encryption algorithms like AES-128 are mathematically sound you
 In this lab, I audited symmetric encryption setups using OpenSSL and Python to demonstrate how real-world misconfigurations (like choosing the wrong cipher mode, reusing an Initialization Vector-IV, or using weak key-generation habits) completely bypass the math and expose sensitive data.
 
 **Tools Used:**
-- Python 3
+- `Python 3`
 - PyCryptodome
 - OpenSSL
 - Linux CLI
