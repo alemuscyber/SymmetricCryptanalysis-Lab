@@ -35,7 +35,7 @@ PKCS#7 is a mechanism that is normally hidden from the user during standard decr
 
 ![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/Padding.png)
 
-By encrypting 5-, 10-, and 16-byte files in AES-128-CBC and decrypting them with `nopad` revealed how AES pads incomplete 16-byte blocks (appending hex `0b` for 11 missing bytes, `06` for 6, and a full extra block of `10` for an exact 16-byte file). By contrast, stream-oriented CFB mode required zero padding.
+By encrypting 5-, 10-, and 16-byte files in AES-128-CBC and decrypting them with `nopad` revealed how AES pads incomplete 16-byte blocks (appending hex `0b` for 11 missing bytes, `06` for 6, and a full extra block of `10` for an exact 16-byte file). By contrast, stream-oriented Cipher Feedback (CFB) mode required zero padding.
 
 **Experiment 2: Error Propagation Testing**
 
@@ -47,7 +47,7 @@ I wrote a simple Python script to flip a single bit (byte 55) in four encrypted 
 
 ![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/CFB%26OFB_ErrorPropagation.png)
 
-**ECB** mode scrambled only the single 16-byte block containing the error. **CBC** mode scrambled the corrupted block and flipped one corresponding bit in the next block. **CFB** mode corrupted the data until the bad bit shifted out of the feedback register. **OFB** mode altered only that exact single character, leaving the rest of the file intact.
+**ECB** mode scrambled only the single 16-byte block containing the error. **CBC** mode scrambled the corrupted block and flipped one corresponding bit in the next block. **CFB** mode corrupted the data until the bad bit shifted out of the feedback register. **Output Feedback (OFB)** mode altered only that exact single character, leaving the rest of the file intact.
 
 ## 3. Breaking Encryption through Initialization Vector (IV) Misuse
 
