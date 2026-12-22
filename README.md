@@ -30,14 +30,18 @@ To understand how block ciphers handle real-world data and network errors, I ran
 **Experiment 1: Inspecting PKCS#7 Padding**
 PKCS#7 is a mechanism that is normally hidden from the user during standard decryption.
 
->>>add padding image
+![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/Padding.png)
 
 By encrypting 5-, 10-, and 16-byte files in AES-128-CBC and decrypting them with 'nopad' revealed how AES pads incomplete 16-byte blocks (appending hex '0b' for 11 missing bytes, '06' for 6, and a full extra block of '10' for an exact 16-byte file). By contrast, stream-oriented CFB mode required zero padding.
 
 **Experiment 2: Error Propagation Testing**
->>>add images 
+I wrote a simple Python script to flip a single bit (byte 55) in four encrypted files and measured the blast radius:
 
-I wrote a Python script to flip a single bit (byte 55) in four encrypted files and measured the blast radius:
+![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/SingleBitFlip.png)
+
+![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/ECB%26CBC_ErrorPropagation.png)
+
+![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/CFB%26OFB_ErrorPropagation.png)
 
 **ECB** mode scrambled only the single 16-byte block containing the error. **CBC** mode scrambled the corrupted block and flipped one corresponding bit in the next block. **CFB** mode corrupted the data until the bad bit shifted out of the feedback register. **OFB** mode altered only that exact single character, leaving the rest of the file intact.
 
@@ -47,19 +51,19 @@ An IV ensures that encrypting the same message twice produces different cipherte
 **A. Recovering a Secret Without the Key (OFB IV Reuse)**
 When two messages are encrypted with the same key and IV in OFB mode, they share the exact same keystream. By XORing the two ciphertexts together with a known plaintext, the keystream cancels out completely. Using a short Python script, I recovered the hidden message ('Order: Launch a missile!') without ever knowing the encryption key.
 
->>>IV Reuse Image
+![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/Reusing_IV.png)
 
 **B. Chosen-Plaintext Attack Against a Live Oracle (Predictable IV)**
 I connected to a live encryption oracle over 'netcat' that leaked the next IV it planned to use. Because CBC XORs plaintext with the IV before encrypting, I crafted a hex payload that mathematically canceled out the upcoming IV and injected the target's original IV instead. As a result, the server returned a matching ciphertext, confirming the hidden message was '"Yes'.
 
->>>Predictable IV image
+![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/Predictable_IV.png)
 
 ## 4. Cracking a Weak AES-128 Key with Python
 Even with a secure mode (CBC) and a proper IV, low-entropy keys break the system. In this scenario, the 128-bit AES key was generated from an English word padded with '#' characters to reach 16 bytes.
 
 I wrote a Python dictionary attack script using 'PyCryptodome' to iterate through a wordlist, pad each candidate, and test decryption against a known plaintext snippet. It successfully recovered the key 'Syracuse########' in seconds.
 
->>>Python AES Dictionary Attack image
+![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/AES128_Crack.png)
 
 ## Lab Key Takeaways:
 - **Avoid ECB mode** for anything larger than a single block; default to authenticated modes like AES-GCM or pair CBC with an HMAC.
