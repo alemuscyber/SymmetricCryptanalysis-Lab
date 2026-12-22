@@ -5,10 +5,10 @@ In this lab, I audited symmetric encryption setups using OpenSSL and Python to d
 
 **Tools Used:**
 - `Python 3`
-- PyCryptodome
-- OpenSSL
-- Linux CLI
-- Netcat
+- `PyCryptodome`
+- `OpenSSL`
+- `Linux CLI`
+- `Netcat`
 
 ---
 
@@ -28,13 +28,15 @@ Simply "turning on AES" isn't enough. I encrypted a bitmap image using two diffe
 To understand how block ciphers handle real-world data and network errors, I ran two controlled experiments in OpenSSL:
 
 **Experiment 1: Inspecting PKCS#7 Padding**
+
 PKCS#7 is a mechanism that is normally hidden from the user during standard decryption.
 
 ![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/Padding.png)
 
-By encrypting 5-, 10-, and 16-byte files in AES-128-CBC and decrypting them with 'nopad' revealed how AES pads incomplete 16-byte blocks (appending hex '0b' for 11 missing bytes, '06' for 6, and a full extra block of '10' for an exact 16-byte file). By contrast, stream-oriented CFB mode required zero padding.
+By encrypting 5-, 10-, and 16-byte files in AES-128-CBC and decrypting them with `nopad` revealed how AES pads incomplete 16-byte blocks (appending hex `0b` for 11 missing bytes, `06` for 6, and a full extra block of `10` for an exact 16-byte file). By contrast, stream-oriented CFB mode required zero padding.
 
 **Experiment 2: Error Propagation Testing**
+
 I wrote a simple Python script to flip a single bit (byte 55) in four encrypted files and measured the blast radius:
 
 ![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/SingleBitFlip.png)
@@ -49,23 +51,23 @@ I wrote a simple Python script to flip a single bit (byte 55) in four encrypted 
 An IV ensures that encrypting the same message twice produces different ciphertexts. When developers reuse or predict IVs, the entire system is subject to collapse.
 
 **A. Recovering a Secret Without the Key (OFB IV Reuse)**
-When two messages are encrypted with the same key and IV in OFB mode, they share the exact same keystream. By XORing the two ciphertexts together with a known plaintext, the keystream cancels out completely. Using a short Python script, I recovered the hidden message ('Order: Launch a missile!') without ever knowing the encryption key.
+When two messages are encrypted with the same key and IV in OFB mode, they share the exact same keystream. By XORing the two ciphertexts together with a known plaintext, the keystream cancels out completely. Using a short Python script, I recovered the hidden message (`Order: Launch a missile!`) without ever knowing the encryption key.
 
 ![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/Reusing_IV.png)
 
 **B. Chosen-Plaintext Attack Against a Live Oracle (Predictable IV)**
-I connected to a live encryption oracle over 'netcat' that leaked the next IV it planned to use. Because CBC XORs plaintext with the IV before encrypting, I crafted a hex payload that mathematically canceled out the upcoming IV and injected the target's original IV instead. As a result, the server returned a matching ciphertext, confirming the hidden message was '"Yes'.
+I connected to a live encryption oracle over 'netcat' that leaked the next IV it planned to use. Because CBC XORs plaintext with the IV before encrypting, I crafted a hex payload that mathematically canceled out the upcoming IV and injected the target's original IV instead. As a result, the server returned a matching ciphertext, confirming the hidden message was `Yes`.
 
 ![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/Predictable_IV.png)
 
 ## 4. Cracking a Weak AES-128 Key with Python
-Even with a secure mode (CBC) and a proper IV, low-entropy keys break the system. In this scenario, the 128-bit AES key was generated from an English word padded with '#' characters to reach 16 bytes.
+Even with a secure mode (CBC) and a proper IV, low-entropy keys break the system. In this scenario, the 128-bit AES key was generated from an English word padded with `#` characters to reach 16 bytes.
 
-I wrote a Python dictionary attack script using 'PyCryptodome' to iterate through a wordlist, pad each candidate, and test decryption against a known plaintext snippet. It successfully recovered the key 'Syracuse########' in seconds.
+I wrote a Python dictionary attack script using `PyCryptodome` to iterate through a wordlist, pad each candidate, and test decryption against a known plaintext snippet. It successfully recovered the key `Syracuse########` in seconds.
 
 ![Image Alt](https://github.com/alemuscyber/SymmetricCryptanalysis-Lab/blob/main/Images/AES128_Crack.png)
 
 ## Lab Key Takeaways:
 - **Avoid ECB mode** for anything larger than a single block; default to authenticated modes like AES-GCM or pair CBC with an HMAC.
 - **IVs must be randomized and never reused** under the same key.
-- **Strong algorithms cannot save weak keys:** always use a Key Derivation Function (KDF) or a Cryptographically Secure Pseudo-Random Number Generator (CSPRNG) rather than padded human passwords.
+- **Strong algorithms cannot save weak keys:** always use a Key Derivation Function (KDF) or a Cryptographically Secure Pseudo-Random Number Generator (CSPRNG) that pull from a secure entropy pool such as python's `os.urandom()` rather than padded human passwords.
