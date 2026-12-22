@@ -77,3 +77,9 @@ I wrote a Python dictionary attack script using `PyCryptodome` to iterate throug
 - **Avoid ECB mode** for anything larger than a single block; default to authenticated modes like AES-GCM or pair CBC with an HMAC.
 - **IVs must be randomized and never reused** under the same key.
 - **Strong algorithms cannot save weak keys:** always use a Key Derivation Function (KDF) or a Cryptographically Secure Pseudo-Random Number Generator (CSPRNG) that pulls from a secure entropy pool such as python's `os.urandom()` rather than padded human passwords.
+
+---
+
+## Acknowledgments & Lab Environment
+
+This project was conducted using the open-source [SEED Labs: Secret-Key Encryption Lab](https://seedsecuritylabs.org/Labs_20.04/Crypto/Crypto_Encryption/) environment developed by Dr. Wenliang Du at Syracuse University. All analysis, scripts, and documentation are my own work.
